@@ -1,0 +1,28 @@
+{
+  "name": "freshchat",
+  "version": "1.0.0",
+  "description": "SaaS-style system with Super Admin and Client portals",
+  "private": true,
+  "scripts": {
+    "dev:auth": "cd services/auth && npm run dev",
+    "dev:admin": "cd services/admin && npm run dev",
+    "dev:client": "cd services/client && npm run dev",
+    "dev:gateway": "cd services/gateway && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:services": "concurrently \"npm run dev:auth\" \"npm run dev:admin\" \"npm run dev:client\" \"npm run dev:gateway\"",
+    "dev:all": "concurrently \"npm run dev:auth\" \"npm run dev:admin\" \"npm run dev:client\" \"npm run dev:gateway\" \"npm run dev:frontend\"",
+    "build:auth": "cd services/auth && npm run build",
+    "build:admin": "cd services/admin && npm run build",
+    "build:client": "cd services/client && npm run build",
+    "build:gateway": "cd services/gateway && npm run build",
+    "build:frontend": "cd frontend && npm run build",
+    "seed": "cd services/auth && npm run seed",
+    "install:all": "npm install && cd services/auth && npm install && cd ../admin && npm install && cd ../client && npm install && cd ../gateway && npm install && cd ../../frontend && npm install",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:build": "docker-compose build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

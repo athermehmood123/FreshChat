@@ -1,0 +1,119 @@
+version: "3.8"
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: freshchat-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - freshchat-net
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  auth:
+    build:
+      context: .
+      dockerfile: services/auth/Dockerfile
+    container_name: freshchat-auth
+    ports:
+      - "4001:4001"
+    environment:
+      - DB_URL=mongodb://mongodb:27017/freshchat
+      - JWT_ACCESS_SECRET=fc-access-secret-dev-only
+      - JWT_REFRESH_SECRET=fc-refresh-secret-dev-only
+      - AUTH_SERVICE_PORT=4001
+      - SEED_ADMIN_USERNAME=admin
+      - SEED_ADMIN_PASSWORD=Admin@1234
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - freshchat-net
+
+  admin:
+    build:
+      context: .
+      dockerfile: services/admin/Dockerfile
+    container_name: freshchat-admin
+    ports:
+      - "4002:4002"
+    environment:
+      - DB_URL=mongodb://mongodb:27017/freshchat
+      - ADMIN_SERVICE_PORT=4002
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - freshchat-net
+
+  client:
+    build:
+      context: .
+      dockerfile: services/client/Dockerfile
+    container_name: freshchat-client
+    ports:
+      - "4003:4003"
+    environment:
+      - DB_URL=mongodb://mongodb:27017/freshchat
+      - CLIENT_SERVICE_PORT=4003
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - freshchat-net
+
+  gateway:
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    container_name: freshchat-gateway
+    ports:
+      - "4000:4000"
+    environment:
+      - GATEWAY_PORT=4000
+      - AUTH_GRPC_HOST=auth
+      - AUTH_SERVICE_PORT=4001
+      - ADMIN_GRPC_HOST=admin
+      - ADMIN_SERVICE_PORT=4002
+      - CLIENT_GRPC_HOST=client
+      - CLIENT_SERVICE_PORT=4003
+      - COOKIE_DOMAIN=localhost
+      - COOKIE_SECURE=false
+      - META_APP_ID=${META_APP_ID}
+      - META_APP_SECRET=${META_APP_SECRET}
+      - META_WEBHOOK_VERIFY_TOKEN=${META_WEBHOOK_VERIFY_TOKEN:-freshchat_verify_token}
+      - META_CALLBACK_URL=${META_CALLBACK_URL:-http://localhost:3000/workspace/integrations/callback}
+      - FRONTEND_URL=http://localhost:3000
+    depends_on:
+      - auth
+      - admin
+      - client
+    networks:
+      - freshchat-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: freshchat-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:4000
+    depends_on:
+      - gateway
+    networks:
+      - freshchat-net
+
+volumes:
+  mongo_data:
+
+networks:
+  freshchat-net:
+    driver: bridge

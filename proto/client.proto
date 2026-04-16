@@ -1,0 +1,213 @@
+syntax = "proto3";
+
+package client;
+
+service ClientService {
+  rpc GetWorkspace (GetWorkspaceRequest) returns (WorkspaceResponse);
+  rpc GetWorkspaceData (GetWorkspaceDataRequest) returns (WorkspaceDataResponse);
+  rpc GetMyWorkspaces (GetMyWorkspacesRequest) returns (MyWorkspacesResponse);
+
+  rpc CreateIntegration (CreateIntegrationRequest) returns (IntegrationResponse);
+  rpc GetIntegrations (GetIntegrationsRequest) returns (IntegrationsResponse);
+  rpc DeleteIntegration (DeleteIntegrationRequest) returns (GenericResponse);
+  rpc GetIntegrationByPageId (GetIntegrationByPageIdRequest) returns (IntegrationResponse);
+
+  rpc GetConversations (GetConversationsRequest) returns (ConversationsResponse);
+  rpc GetMessages (GetMessagesRequest) returns (MessagesResponse);
+  rpc UpsertConversationAndMessage (UpsertConversationAndMessageRequest) returns (UpsertConversationAndMessageResponse);
+  rpc MarkConversationRead (MarkConversationReadRequest) returns (GenericResponse);
+}
+
+// ───── Workspace ─────
+
+message GetWorkspaceRequest {
+  string workspaceId = 1;
+  string userId = 2;
+}
+
+message WorkspaceResponse {
+  bool success = 1;
+  string message = 2;
+  Workspace workspace = 3;
+}
+
+message Workspace {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  bool isActive = 4;
+  string createdAt = 5;
+}
+
+message GetWorkspaceDataRequest {
+  string workspaceId = 1;
+  string userId = 2;
+}
+
+message WorkspaceDataResponse {
+  bool success = 1;
+  string message = 2;
+  Workspace workspace = 3;
+  int32 totalMembers = 4;
+}
+
+message GetMyWorkspacesRequest {
+  string userId = 1;
+}
+
+message WorkspaceLite {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+}
+
+message MyWorkspacesResponse {
+  bool success = 1;
+  string message = 2;
+  repeated WorkspaceLite workspaces = 3;
+}
+
+// ───── Integration ─────
+
+message CreateIntegrationRequest {
+  string workspaceId = 1;
+  string platform = 2;
+  string pageId = 3;
+  string pageName = 4;
+  string pageAccessToken = 5;
+  string profileId = 6;
+  string profileName = 7;
+}
+
+message IntegrationItem {
+  string id = 1;
+  string workspaceId = 2;
+  string platform = 3;
+  string pageId = 4;
+  string pageName = 5;
+  string profileId = 6;
+  string profileName = 7;
+  bool isActive = 8;
+  string connectedAt = 9;
+}
+
+message IntegrationResponse {
+  bool success = 1;
+  string message = 2;
+  IntegrationItem integration = 3;
+}
+
+message GetIntegrationsRequest {
+  string workspaceId = 1;
+}
+
+message IntegrationsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated IntegrationItem integrations = 3;
+}
+
+message DeleteIntegrationRequest {
+  string integrationId = 1;
+  string workspaceId = 2;
+}
+
+message GetIntegrationByPageIdRequest {
+  string pageId = 1;
+}
+
+message GenericResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// ───── Conversation ─────
+
+message GetConversationsRequest {
+  string workspaceId = 1;
+  string platform = 2;
+  int32 page = 3;
+  int32 limit = 4;
+}
+
+message ConversationItem {
+  string id = 1;
+  string workspaceId = 2;
+  string integrationId = 3;
+  string platform = 4;
+  string contactId = 5;
+  string contactName = 6;
+  string pageId = 7;
+  string lastMessage = 8;
+  string lastMessageAt = 9;
+  int32 unreadCount = 10;
+  string createdAt = 11;
+}
+
+message ConversationsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated ConversationItem conversations = 3;
+  int32 total = 4;
+  int32 page = 5;
+  int32 limit = 6;
+}
+
+// ───── Message ─────
+
+message GetMessagesRequest {
+  string conversationId = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message MessageItem {
+  string id = 1;
+  string conversationId = 2;
+  string workspaceId = 3;
+  string senderId = 4;
+  string senderName = 5;
+  string text = 6;
+  string direction = 7;
+  string platform = 8;
+  string metaMessageId = 9;
+  string messageType = 10;
+  string timestamp = 11;
+}
+
+message MessagesResponse {
+  bool success = 1;
+  string message = 2;
+  repeated MessageItem messages = 3;
+  int32 total = 4;
+  int32 page = 5;
+  int32 limit = 6;
+}
+
+message UpsertConversationAndMessageRequest {
+  string workspaceId = 1;
+  string integrationId = 2;
+  string platform = 3;
+  string contactId = 4;
+  string contactName = 5;
+  string pageId = 6;
+  string senderId = 7;
+  string senderName = 8;
+  string text = 9;
+  string direction = 10;
+  string metaMessageId = 11;
+  string messageType = 12;
+  string timestamp = 13;
+}
+
+message UpsertConversationAndMessageResponse {
+  bool success = 1;
+  string message = 2;
+  ConversationItem conversation = 3;
+  MessageItem messageItem = 4;
+}
+
+message MarkConversationReadRequest {
+  string conversationId = 1;
+  string workspaceId = 2;
+}

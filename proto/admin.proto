@@ -1,0 +1,113 @@
+syntax = "proto3";
+
+package admin;
+
+service AdminService {
+  rpc CreateWorkspace (CreateWorkspaceRequest) returns (WorkspaceResponse);
+  rpc GetWorkspaces (GetWorkspacesRequest) returns (WorkspacesResponse);
+  rpc GetWorkspace (GetWorkspaceRequest) returns (WorkspaceResponse);
+  rpc UpdateWorkspace (UpdateWorkspaceRequest) returns (WorkspaceResponse);
+  rpc DeleteWorkspace (DeleteWorkspaceRequest) returns (DeleteResponse);
+  rpc CreateUser (CreateUserRequest) returns (UserResponse);
+  rpc UpdateUser (UpdateUserRequest) returns (UserResponse);
+  rpc GetUsers (GetUsersRequest) returns (UsersResponse);
+  rpc DeleteUser (DeleteUserRequest) returns (DeleteResponse);
+  rpc GetDashboardStats (GetStatsRequest) returns (StatsResponse);
+}
+
+message CreateWorkspaceRequest {
+  string name = 1;
+  string description = 2;
+  string createdBy = 3;
+}
+
+message GetWorkspacesRequest {}
+
+message GetWorkspaceRequest {
+  string id = 1;
+}
+
+message UpdateWorkspaceRequest {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+}
+
+message DeleteWorkspaceRequest {
+  string id = 1;
+}
+
+message CreateUserRequest {
+  string username = 1;
+  string password = 2;
+  repeated string workspaceIds = 3;
+}
+
+message UpdateUserRequest {
+  string id = 1;
+  string username = 2;
+  string password = 3;
+  repeated string workspaceIds = 4;
+}
+
+message GetUsersRequest {}
+
+message DeleteUserRequest {
+  string id = 1;
+}
+
+message GetStatsRequest {}
+
+message WorkspaceResponse {
+  bool success = 1;
+  string message = 2;
+  Workspace workspace = 3;
+}
+
+message WorkspacesResponse {
+  bool success = 1;
+  repeated Workspace workspaces = 2;
+}
+
+message Workspace {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string createdBy = 4;
+  bool isActive = 5;
+  string createdAt = 6;
+  string updatedAt = 7;
+}
+
+message UserResponse {
+  bool success = 1;
+  string message = 2;
+  User user = 3;
+}
+
+message UsersResponse {
+  bool success = 1;
+  repeated User users = 2;
+}
+
+message User {
+  string id = 1;
+  string username = 2;
+  string role = 3;
+  repeated string workspaceIds = 4;
+  bool isActive = 5;
+  string createdAt = 6;
+}
+
+message DeleteResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message StatsResponse {
+  bool success = 1;
+  int32 totalWorkspaces = 2;
+  int32 totalUsers = 3;
+  int32 activeWorkspaces = 4;
+  int32 activeUsers = 5;
+}
